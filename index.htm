@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Generics Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4ade80;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        .question-card {
+            display: none;
+        }
+
+        .question-card.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #1f2937;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #f3f4f6;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: #e5e7eb;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .option.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .option.incorrect {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .next-btn {
+            background: #10b981;
+            color: white;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .result-card {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .result-card.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-score {
+            font-size: 4em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .result-message {
+            font-size: 1.5em;
+            color: #1f2937;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: #667eea;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☕ Java Generics Quiz</h1>
+            <p>Test your knowledge with 20 questions</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="quiz-content" id="quizContent">
+            <!-- Questions will be inserted here -->
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <h2>🎉 Quiz Complete!</h2>
+            <div class="result-score" id="resultScore">0/20</div>
+            <div class="result-message" id="resultMessage"></div>
+            <button class="restart-btn" onclick="restartQuiz()">Take Quiz Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What was the primary motivation for introducing generics in Java?",
+                options: [
+                    "To improve runtime performance",
+                    "To provide type safety at compile time and eliminate many casts",
+                    "To enable multiple inheritance",
+                    "To simplify exception handling",
+                    "To add support for primitive types in collections"
+                ],
+                correct: 1
+            },
+            {
+                question: "How is a generic class declared in Java?",
+                options: [
+                    "By using the 'generic' keyword before the class name",
+                    "By placing a type parameter in parentheses after the class name",
+                    "By placing a type parameter in angle brackets after the class name",
+                    "By implementing the Generic interface",
+                    "By extending the GenericClass superclass"
+                ],
+                correct: 2
+            },
+            {
+                question: "What happens to generic type parameters at runtime?",
+                options: [
+                    "They are preserved for runtime type checking",
+                    "They are converted to Object references",
+                    "They are removed through type erasure",
+                    "They are stored in a special metadata section",
+                    "They are replaced with primitive types"
+                ],
+                correct: 2
+            },
+            {
+                question: "What does the PECS rule stand for?",
+                options: [
+                    "Parameter Extends Class Super",
+                    "Producer Extends, Consumer Super",
+                    "Public Extends, Constructor Super",
+                    "Primitive Extends, Collection Super",
+                    "Protected Extends, Class Super"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which wildcard should be used when you need to READ elements from a generic structure?",
+                options: [
+                    "? super T",
+                    "? implements T",
+                    "? extends T",
+                    "? instanceof T",
+                    "? T"
+                ],
+                correct: 2
+            },
+            {
+                question: "Why can't you create an array of parameterized types like new List<String>[10]?",
+                options: [
+                    "Because arrays are too slow with generics",
+                    "Because it would require too much memory",
+                    "Because arrays are covariant and reified, while generics are invariant and erased",
+                    "Because the Java compiler doesn't support this syntax",
+                    "Because arrays can only store primitive types"
+                ],
+                correct: 2
+            },
+            {
+                question: "What is the purpose of bounded type parameters using 'extends'?",
+                options: [
+                    "To increase the inheritance hierarchy",
+                    "To constrain type parameters and enable methods relying on behavior of the bound",
+                    "To allow multiple inheritance",
+                    "To prevent type erasure",
+                    "To enable primitive type usage"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which of the following is NOT allowed due to type erasure?",
+                options: [
+                    "Creating generic classes",
+                    "Using instanceof with generic type parameters",
+                    "Declaring generic methods",
+                    "Using wildcards in method parameters",
+                    "Implementing generic interfaces"
+                ],
+                correct: 1
+            },
+            {
+                question: "What does an unbounded wildcard (?) express?",
+                options: [
+                    "A specific known type",
+                    "Only primitive types",
+                    "An unknown type, useful for read-only access",
+                    "A type that extends Object",
+                    "A nullable type parameter"
+                ],
+                correct: 2
+            },
+            {
+                question: "When declaring multiple bounds for a type parameter, what rule must be followed?",
+                options: [
+                    "Interfaces must come before the class",
+                    "The class bound must come first",
+                    "Only interfaces can be used, no classes",
+                    "At most two bounds can be declared",
+                    "Bounds must be in alphabetical order"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is the purpose of the diamond operator (<>) introduced with generics?",
+                options: [
+                    "To create multi-dimensional generic arrays",
+                    "To enable primitive type generics",
+                    "To simplify instantiation by inferring types and avoiding repetition",
+                    "To declare abstract generic methods",
+                    "To define generic exception types"
+                ],
+                correct: 2
+            },
+            {
+                question: "Which of the following statements about raw types is TRUE?",
+                options: [
+                    "Raw types provide better type safety than generic types",
+                    "Raw types are the recommended way to use collections",
+                    "Raw types were retained for backward compatibility but are discouraged",
+                    "Raw types perform better than generic types at runtime",
+                    "Raw types allow use of primitive types in collections"
+                ],
+                correct: 2
+            },
+            {
+                question: "What does '? super Integer' allow you to do?",
+                options: [
+                    "Read Integer values only",
+                    "Add Integer values to the structure",
+                    "Create Integer arrays",
+                    "Use instanceof with Integer",
+                    "Extend the Integer class"
+                ],
+                correct: 1
+            },
+            {
+                question: "Can a static method in a non-generic class declare its own type parameters?",
+                options: [
+                    "No, only generic classes can have generic methods",
+                    "Yes, static methods can declare their own type parameters",
+                    "Only if the method is private",
+                    "Only if the method returns void",
+                    "Only in abstract classes"
+                ],
+                correct: 1
+            },
+            {
+                question: "Why are generic exceptions disallowed in Java?",
+                options: [
+                    "Exceptions are too complex for generics",
+                    "The language prevents generic classes from extending Throwable to avoid parameterized exceptions",
+                    "Exceptions must always be concrete types",
+                    "Type erasure makes all exceptions identical",
+                    "Generic exceptions would be too slow"
+                ],
+                correct: 1
+            },
+            {
+                question: "What relationship exists between List<Integer> and List<Number>?",
+                options: [
+                    "List<Integer> is a subtype of List<Number>",
+                    "List<Number> is a subtype of List<Integer>",
+                    "They are not subtypes of each other (invariant)",
+                    "They are the same type after erasure so they're compatible",
+                    "They can be freely assigned to each other"
+                ],
+                correct: 2
+            },
+            {
+                question: "What is wildcard capture used for?",
+                options: [
+                    "To prevent type erasure",
+                    "To create generic arrays",
+                    "To write methods that work with wildcard-typed parameters by treating them as captured types",
+                    "To enable runtime type checking",
+                    "To throw generic exceptions"
+                ],
+                correct: 2
+            },
+            {
+                question: "In the pattern for a type-safe heterogeneous container, what is used as the key?",
+                options: [
+                    "String names of the types",
+                    "Integer type codes",
+                    "Class<?> objects",
+                    "Generic type parameters",
+                    "Enum constants"
+                ],
+                correct: 2
+            },
+            {
+                question: "Generic methods declare their type parameters in which location?",
+                options: [
+                    "After the method name",
+                    "Before the return type",
+                    "In the method body",
+                    "After the parameter list",
+                    "In the class declaration"
+                ],
+                correct: 1
+            },
+            {
+                question: "What limitation exists when using generic type parameters?",
+                options: [
+                    "They can only be used with String types",
+                    "They cannot be used in static contexts",
+                    "They work only with reference types, not primitives",
+                    "They require explicit casting at runtime",
+                    "They can only extend Object"
+                ],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function loadQuestion() {
+            const quizContent = document.getElementById('quizContent');
+            const q = questions[currentQuestion];
+            
+            let optionsHTML = '';
+            q.options.forEach((option, index) => {
+                optionsHTML += `
+                    <label class="option" id="option${index}">
+                        <input type="radio" name="answer" value="${index}" onchange="selectAnswer(${index})">
+                        <span>${option}</span>
+                    </label>
+                `;
+            });
+
+            quizContent.innerHTML = `
+                <div class="question-card active">
+                    <div class="question-number">Question ${currentQuestion + 1} of ${questions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">${optionsHTML}</div>
+                    <div class="feedback" id="feedback"></div>
+                    <div class="button-container">
+                        <button class="submit-btn" id="submitBtn" onclick="submitAnswer()" disabled>Submit Answer</button>
+                        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+                    </div>
+                </div>
+            `;
+
+            updateProgress();
+        }
+
+        function selectAnswer(index) {
+            selectedAnswer = index;
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function submitAnswer() {
+            const q = questions[currentQuestion];
+            const feedback = document.getElementById('feedback');
+            const submitBtn = document.getElementById('submitBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // Disable all options
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.add('disabled');
+                opt.querySelector('input').disabled = true;
+            });
+
+            // Show correct/incorrect
+            if (selectedAnswer === q.correct) {
+                document.getElementById(`option${selectedAnswer}`).classList.add('correct');
+                feedback.className = 'feedback correct show';
+                feedback.textContent = '✓ Correct! Well done!';
+                score++;
+            } else {
+                document.getElementById(`option${selectedAnswer}`).classList.add('incorrect');
+                document.getElementById(`option${q.correct}`).classList.add('correct');
+                feedback.className = 'feedback incorrect show';
+                feedback.textContent = `✗ Incorrect. The correct answer is: ${q.options[q.correct]}`;
+            }
+
+            submitBtn.style.display = 'none';
+            nextBtn.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            selectedAnswer = null;
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('resultCard').classList.add('active');
+            document.getElementById('resultScore').textContent = `${score}/${questions.length}`;
+
+            const percentage = (score / questions.length) * 100;
+            let message = '';
+
+            if (percentage === 100) {
+                message = '🏆 Perfect Score! You are a Java Generics expert!';
+            } else if (percentage >= 80) {
+                message = '🌟 Excellent! You have a strong understanding of Java Generics!';
+            } else if (percentage >= 60) {
+                message = '👍 Good job! Keep practicing to master Java Generics!';
+            } else if (percentage >= 40) {
+                message = '📚 Not bad! Review the material and try again!';
+            } else {
+                message = '💪 Keep learning! Java Generics takes practice!';
+            }
+
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            document.getElementById('quizContent').style.display = 'block';
+            document.getElementById('resultCard').classList.remove('active');
+            loadQuestion();
+        }
+
+        // Initialize quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
